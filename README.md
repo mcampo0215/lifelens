@@ -276,14 +276,6 @@ With backend dependencies installed, run the deterministic summary checks from t
 
 The summarization directory also contains evaluation contracts, rubrics, validation scripts, and training utilities. Its generated model artifacts are separate from the mobile ONNX assets and are excluded from version control.
 
-## Further documentation
-
-- [Firebase and community setup](docs/FIREBASE_COMMUNITY_SETUP.md)
-- [Computation proofs and equations](docs/COMPUTATION_PROOFS_AND_EQUATIONS.md)
-- [Summarization evaluation protocol](backend/ml/summarization/evaluation_protocol.md)
-- [Synthetic-data validation report](backend/ml/summarization/VALIDATION_REPORT.md)
-
-
 ---
 
 <div align="center">
