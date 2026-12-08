@@ -24,7 +24,7 @@
 
 LifeLens is a Flutter wellness companion that brings mood, sleep, symptom, and exercise logs together around a customizable **MiniMe** avatar. The app uses recent check-ins to build personal insights, suggest activities, and provide a conversational companion. A Python FastAPI backend supports chat, recommendations, trend analysis, and optional retrieval from a Weaviate knowledge base.
 
-This repository contains the mobile app, backend services, bundled ONNX models, and experimental summarization and evaluation tools. It is a development project: some integrations need configuration, and some model pipelines are separate from the tracking screens currently exposed in the app.
+This repository contains the mobile app, backend services, and bundled ONNX models. The guide below walks through configuring Firebase, starting the backend, and launching the app on a mobile device or emulator. Some optional integrations need additional configuration.
 
 <img src="docs/readme/lifelens-flow.gif" alt="Illustrated workflow: check in, connect with MiniMe, reflect on patterns, and take a suggested step" width="1080" />
 
@@ -90,7 +90,6 @@ The Docker Compose file also provisions PostgreSQL and Redis. Their presence in 
 | [`assets/models/`](assets/models/) | ONNX models and tokenizer vocabulary. |
 | [`backend/main.py`](backend/main.py) | FastAPI routes and application lifecycle. |
 | [`backend/services/`](backend/services/) | Intelligence policy execution, companion memory, Gemini, and retrieval services. |
-| [`backend/ml/summarization/`](backend/ml/summarization/) | Summarization training, inference, datasets, and evaluation tooling. |
 | [`scripts/run-dev.ps1`](scripts/run-dev.ps1) | Windows helper for starting the API and/or Flutter. |
 | [`docs/`](docs/) | Community setup and computation documentation. |
 
@@ -186,7 +185,7 @@ Alternatively, `docker compose up --build` from `backend/` starts the API, Weavi
 - Interactive API reference: `http://127.0.0.1:8000/docs`
 - Service status: `http://127.0.0.1:8000/health`
 
-The health response can report degraded retrieval while the API itself remains operational. Weaviate retrieval also needs a populated knowledge collection; starting an empty database does not provide a knowledge base. The loader and test utilities under [`backend/scripts/RAG/`](backend/scripts/RAG/) are development helpers.
+The health response can report degraded retrieval while the API itself remains operational. Weaviate retrieval also needs a populated knowledge collection; starting an empty database does not provide a knowledge base. Knowledge-loading helpers are available under [`backend/scripts/RAG/`](backend/scripts/RAG/).
 
 ### 4. Connect Flutter to the API
 
@@ -211,6 +210,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-dev.ps1
 | `-SkipFlutter` | Starts only the backend. |
 
 The helper checks for `.venv\Scripts\python.exe` even with `-SkipBackend`. It does not forward custom `--dart-define` arguments; use the manual Flutter command when selecting an API URL.
+
+## Start using LifeLens
+
+Once the backend is running and Flutter has launched the app:
+
+1. **Create an account and verify your email.** Return to the app and sign in.
+2. **Complete onboarding and personalize your MiniMe.**
+3. **Make your first check-in.** Open the log hub to record mood, sleep, symptoms, or exercise.
+4. **Visit MiniMe.** Chat with your companion and explore insights and suggestions informed by your recent logs. Generated responses depend on the configured backend and model services.
+5. **Explore Community and Profile.** Browse topic spheres, adjust your avatar and preferences, and grant health-data permissions if you want to use supported health imports.
+
+Keep the backend running while using features that call the API. Firebase must also be configured for account access and cloud-backed features. Exercise browsing needs a populated exercise catalog; retrieval-based guidance needs a populated Weaviate knowledge collection.
 
 ## Models and optional integrations
 
@@ -254,27 +265,7 @@ See `/docs` on the running API for full request and response schemas.
 - Health import through the `health` plugin is separate from the custom `lifelens/health` method channel used by the fitness pipeline. The supplied native source does not implement `getDailyHealthMetrics`, so automatic fitness scoring needs additional integration.
 - Community writes and moderation flows are primarily client-driven. The community setup guide identifies trusted counters, moderation escalation, throttling, and notification delivery as further server work.
 - Background end-of-day registration is skipped in debug builds. Release behavior still depends on operating-system scheduling and permissions.
-- Included scoring reports use synthetic evaluation data. They do not establish clinical validity or real-world predictive performance. LifeLens's wellness scores and generated text are informational, not medical diagnoses.
-
-## Development checks
-
-From the repository root:
-
-```sh
-flutter analyze
-flutter test
-dart run build_runner build --delete-conflicting-outputs
-```
-
-Run code generation when changing Isar models; generated `.g.dart` files are already included. The current Flutter test file covers theme-controller behavior, not the complete app.
-
-With backend dependencies installed, run the deterministic summary checks from the repository root:
-
-```powershell
-.\.venv\Scripts\python.exe backend/tests/test_deterministic_summary.py
-```
-
-The summarization directory also contains evaluation contracts, rubrics, validation scripts, and training utilities. Its generated model artifacts are separate from the mobile ONNX assets and are excluded from version control.
+- LifeLens's wellness scores and generated text are informational, not medical diagnoses.
 
 ---
 
